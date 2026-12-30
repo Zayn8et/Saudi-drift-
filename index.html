@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>سعودي دريفت | Saudi Drift</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&display=swap');
+:root{--gold:#e7b56b;--cyan:#68d5e6;--panel:rgba(8,18,25,.88);--line:rgba(255,255,255,.13)}
+*{box-sizing:border-box}body{margin:0;background:#09141b;color:#f6f1e7;font-family:Changa,Arial,sans-serif;overflow:hidden}
+#game{position:fixed;inset:0}canvas{display:block}
+.vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,9,13,.18),transparent 40%,rgba(3,9,13,.28)),linear-gradient(0deg,rgba(3,8,12,.5),transparent 35%)}
+.top{position:fixed;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.brand{font-size:20px;font-weight:800;letter-spacing:1px;text-shadow:0 2px 12px #000}.brand span{color:var(--gold)}
+.pill{background:rgba(5,15,21,.72);border:1px solid var(--line);border-radius:30px;padding:7px 14px;font-size:12px;color:#d8e3e4}
+#speed{position:fixed;bottom:24px;left:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 18px;min-width:120px;text-align:center}
+#speed strong{display:block;font-size:34px;line-height:1;color:var(--gold)}#speed small{color:#9eb2b6}
+.controls{position:fixed;bottom:22px;right:22px;display:flex;gap:9px;align-items:end}
+.ctrl{width:58px;height:58px;border-radius:18px;border:1px solid #ffffff35;background:#0a1b25b8;color:white;font-size:23px;touch-action:none}
+.ctrl:active{background:#b87936}
+#menuBtn{position:fixed;top:70px;right:18px;background:var(--panel);border:1px solid var(--line);color:#fff;border-radius:12px;padding:9px 15px;font:inherit;cursor:pointer}
+#panel{position:fixed;top:50%;right:50%;transform:translate(50%,-50%);width:min(540px,94vw);max-height:85vh;overflow:auto;background:linear-gradient(145deg,rgba(12,29,38,.97),rgba(5,14,20,.97));border:1px solid #ffffff24;border-radius:24px;padding:22px;box-shadow:0 25px 90px #000b}
+.hidden{display:none!important}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head h2{margin:0;font-size:25px}.close{background:#ffffff12;color:white;border:1px solid var(--line);border-radius:10px;padding:5px 12px;font:inherit}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}.tab,.action{border:1px solid var(--line);background:#ffffff0b;color:#e9eeee;padding:8px 14px;border-radius:12px;font:inherit;cursor:pointer}.tab.active,.action.primary{background:#b77a3d;color:#111;border-color:#d49b5e;font-weight:700}
+h3{font-size:16px;color:var(--gold);margin:14px 0 8px}.cars{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.carcard{background:#ffffff0a;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center;cursor:pointer}.carcard.selected{border-color:var(--gold);background:#b77a3d20}.carshape{height:40px;margin:auto auto 8px;width:75px;border-radius:22px 25px 13px 13px;background:var(--c);border:3px solid #10191d;box-shadow:inset 0 9px #ffffff30;position:relative}.carshape:before,.carshape:after{content:"";position:absolute;bottom:-7px;width:15px;height:13px;background:#101316;border-radius:4px}.carshape:before{left:8px}.carshape:after{right:8px}
+.colors{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #fff8;cursor:pointer}.swatch.selected{outline:2px solid var(--gold);outline-offset:3px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.row label{color:#c7d3d4}.row input[type=range]{width:48%}
+.avatar{width:86px;height:110px;margin:12px auto;position:relative}.avatar .head{position:absolute;top:0;left:27px;width:33px;height:36px;border-radius:45% 45% 42% 42%;background:#b97d58;border:3px solid #30251f}.avatar .body{position:absolute;top:35px;left:16px;width:55px;height:60px;border-radius:17px 17px 8px 8px;background:var(--shirt,#d8d5ca)}.avatar .legs{position:absolute;top:88px;left:23px;width:42px;height:21px;border-left:12px solid #303a47;border-right:12px solid #303a47}
+#chatlog{height:190px;overflow:auto;background:#050d12;border:1px solid var(--line);border-radius:14px;padding:10px;font-size:13px}
+.msg{margin:5px 0;color:#dce7e8}.msg b{color:var(--gold)}.chatrow{display:flex;gap:7px;margin-top:9px}.chatrow input{min-width:0;flex:1;background:#07131a;border:1px solid var(--line);border-radius:11px;padding:10px;color:white;font:inherit}
+.note{font-size:11px;color:#9aadb1;margin-top:12px;line-height:1.8}
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#091820e8;border:1px solid var(--gold);padding:12px 20px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none}
+@media(max-width:600px){.brand{font-size:16px}.pill{font-size:10px}#speed{bottom:105px;left:12px}.controls{right:12px;bottom:15px}.ctrl{width:51px;height:51px}#menuBtn{top:62px}}
+</style>
+</head>
+<body>
+<div id="game"></div><div class="vignette"></div>
+<div class="top"><div class="brand">SAUDI <span>DRIFT</span></div><div class="pill">نسخة تجريبية · عالم القيادة</div></div>
+<button id="menuBtn">القائمة ☰</button>
+<div id="speed"><strong id="speedNum">0</strong><small>كم/س</small></div>
+<div class="controls">
+<button class="ctrl" data-key="ArrowLeft">◀</button><button class="ctrl" data-key="ArrowDown">▼</button><button class="ctrl" data-key="ArrowUp">▲</button><button class="ctrl" data-key="ArrowRight">▶</button>
+</div>
+<div id="panel">
+ <div class="head"><h2>سعودي دريفت <span style="color:var(--gold)">.</span></h2><button class="close" id="close">إغلاق ✕</button></div>
+ <div class="tabs"><button class="tab active" data-tab="garage">الكراج</button><button class="tab" data-tab="character">الشخصية</button><button class="tab" data-tab="chat">الشات</button><button class="tab" data-tab="help">التحكم</button></div>
+ <section id="garage">
+  <h3>اختر سيارتك</h3><div class="cars">
+   <div class="carcard selected" data-car="coupe"><div class="carshape" style="--c:#bd4a32"></div><b>كوبيه رياضية</b><div class="note">متوازنة وسريعة</div></div>
+   <div class="carcard" data-car="sedan"><div class="carshape" style="--c:#d3d5d1"></div><b>سيدان</b><div class="note">ثبات أعلى</div></div>
+   <div class="carcard" data-car="sport"><div class="carshape" style="--c:#d6a343"></div><b>سبورت</b><div class="note">تسارع قوي</div></div>
+  </div>
+  <h3>لون الهيكل</h3><div class="colors" id="carColors"></div>
+  <div class="row"><label>ارتفاع الكاميرا</label><input id="cameraRange" type="range" min="4" max="11" value="7"></div>
+  <button class="action primary" id="drive">ابدأ القيادة</button>
+ </section>
+ <section id="character" class="hidden">
+  <h3>مظهر شخصيتك</h3><div class="avatar" id="avatar"><div class="head"></div><div class="body"></div><div class="legs"></div></div>
+  <div class="row"><label>لون الملابس</label><div class="colors" id="shirtColors"></div></div>
+  <div class="row"><label>لون البشرة</label><div class="colors" id="skinColors"></div></div>
+  <div class="note">تخصيص شكلي تجريبي؛ سيتم ربطه لاحقاً بمجسم شخصية ثلاثي الأبعاد.</div>
+ </section>
+ <section id="chat" class="hidden">
+  <h3>الدردشة العامة</h3><div id="chatlog"><div class="msg"><b>النظام:</b> أهلاً بك في تجمع سعودي دريفت التجريبي.</div><div class="msg"><b>Racer_07:</b> من يبي جولة على الكورنيش؟</div><div class="msg"><b>DesertFox:</b> السيارة الجديدة رهيبة!</div></div>
+  <div class="chatrow"><input id="chatInput" maxlength="120" placeholder="اكتب رسالة..."><button class="action primary" id="send">إرسال</button></div>
+  <div class="note">هذه محادثة محلية للعرض فقط؛ لا تصل الرسائل إلى لاعبين آخرين في هذه النسخة.</div>
+ </section>
+ <section id="help" class="hidden"><h3>طريقة اللعب</h3><p>استخدم W A S D أو الأسهم للقيادة. زر المسافة للفرامل. على الجوال استخدم أزرار الاتجاهات أسفل الشاشة.</p><p>القائمة تتيح لك تجربة ألوان السيارات وتخصيص الشخصية والدردشة التجريبية.</p><div class="note">هذه نسخة أولية قابلة للتطوير وليست بعدُ لعبة أونلاين متعددة اللاعبين.</div></section>
+</div><div id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js';
+const host=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb4bd);scene.fog=new THREE.Fog(0x9bb4bd,75,260);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,500);camera.position.set(0,7,12);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe7f3ff,0x766047,2));
+const sun=new THREE.DirectionalLight(0xffe0b2,2.2);sun.position.set(-30,50,20);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const sand=mat(0xb99a72),roadmat=mat(0x24292d),line=mat(0xe8e0c8),dark=mat(0x14191d),glass=mat(0x1d3945,.25,.35);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),sand);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(17,600),roadmat);road.rotation.x=-Math.PI/2;road.position.set(0,0,-180);road.receiveShadow=true;scene.add(road);
+for(let x of [-8.1,8.1]){let edge=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,600),line);edge.position.set(x,.025,-180);scene.add(edge)}
+for(let z=-470;z<100;z+=12){let dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,5),line);dash.position.set(0,.03,z);scene.add(dash)}
+// distant rocky hills
+for(let i=0;i<34;i++){let h=8+Math.random()*24,w=13+Math.random()*30;let hill=new THREE.Mesh(new THREE.ConeGeometry(w,h,5+Math.floor(Math.random()*3)),mat(i%2?0x9d8063:0x8b765f));hill.position.set((Math.random()>.5?1:-1)*(22+Math.random()*65),h*.48,-Math.random()*450-15);hill.rotation.z=(Math.random()-.5)*.22;hill.castShadow=true;scene.add(hill)}
+// roadside lamps and small buildings
+for(let z=-400;z<20;z+=32){for(let s of [-1,1]){let pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,5,8),dark);pole.position.set(s*10,2.5,z);scene.add(pole);let arm=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,.12),dark);arm.position.set(s*9.2,4.8,z);scene.add(arm);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,8),mat(0xffd99a));bulb.position.set(s*8.4,4.7,z);scene.add(bulb)}}
+const car=new THREE.Group();scene.add(car);
+const bodyMat=mat(0xb83f2b,.3,.55);
+let base=new THREE.Mesh(new THREE.BoxGeometry(2.15,.62,4.2),bodyMat);base.position.y=.72;base.castShadow=true;car.add(base);
+let hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.25,1.25),bodyMat);hood.position.set(0,1.05,-1.25);car.add(hood);
+let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,1.9),glass);cabin.position.set(0,1.35,.05);cabin.castShadow=true;car.add(cabin);
+let roof=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,1.35),bodyMat);roof.position.set(0,1.75,.05);car.add(roof);
+for(let x of [-1.08,1.08])for(let z of [-1.35,1.35]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.25,18),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);wheel.castShadow=true;car.add(wheel)}
+for(let x of [-.68,.68]){let lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.16,.06),mat(0xfff1ce));lamp.position.set(x,.78,-2.12);car.add(lamp)}
+car.position.set(0,0,0);
+const trees=[];for(let i=0;i<45;i++){let g=new THREE.Group(),tr=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2,6),mat(0x6b523b));tr.position.y=1;g.add(tr);let crown=new THREE.Mesh(new THREE.ConeGeometry(1.1,2.5,7),mat(0x61734c));crown.position.y=2.8;g.add(crown);let side=i%2?1:-1;g.position.set(side*(13+Math.random()*22),0,-Math.random()*450);scene.add(g);trees.push(g)}
+let speed=0,steer=0,heading=0,keys={},carColor=0xb83f2b;let camHeight=7;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function setCarColor(c){carColor=c;bodyMat.color.setHex(c)}
+function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,1400)}
+function animate(){requestAnimationFrame(animate);let accel=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD;
+if(accel)speed=Math.min(48,speed+.24);else speed*=.992;if(brake)speed=Math.max(-8,speed-.38);if(keys.Space)speed*=.92;
+steer+=(right?1:0)-(left?1:0);steer=clamp(steer,-1,1);heading+=steer*speed*.00085;car.rotation.y=heading;car.position.x=clamp(car.position.x+Math.sin(heading)*speed*.018,-7,7);car.position.z-=speed*.055;
+if(car.position.z<-420)car.position.z=0;
+camera.position.lerp(new THREE.Vector3(car.position.x-Math.sin(heading)*2,camHeight,car.position.z+10),.07);camera.lookAt(car.position.x,1,car.position.z-5);
+document.querySelector('#speedNum').textContent=Math.round(Math.abs(speed)*4);
+renderer.render(scene,camera)}
+animate();
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('.ctrl').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const panel=document.querySelector('#panel');document.querySelector('#menuBtn').onclick=()=>panel.classList.remove('hidden');document.querySelector('#close').onclick=()=>panel.classList.add('hidden');document.querySelector('#drive').onclick=()=>{panel.classList.add('hidden');toast('انطلق! استمتع بالقيادة')};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));['garage','character','chat','help'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==t.dataset.tab))});
+document.querySelectorAll('.carcard').forEach(c=>c.onclick=()=>{document.querySelectorAll('.carcard').forEach(x=>x.classList.toggle('selected',x===c));toast('تم اختيار '+c.querySelector('b').textContent)});
+const carColors=['#b83f2b','#e4e0d4','#151b20','#244e67','#c69a48','#536b51','#742d42'];const carWrap=document.querySelector('#carColors');
+carColors.forEach((c,i)=>{let s=document.createElement('button');s.className='swatch'+(!i?' selected':'');s.style.background=c;s.title=c;s.onclick=()=>{document.querySelectorAll('#carColors .swatch').forEach(x=>x.classList.remove('selected'));s.classList.add('selected');setCarColor(parseInt(c.slice(1),16))};carWrap.append(s)});
+document.querySelector('#cameraRange').oninput=e=>camHeight=+e.target.value;
+function swatches(id,colors,apply){let root=document.getElementById(id);colors.forEach((c,i)=>{let s=document.createElement('button');s.className='swatch'+(!i?' selected':'');s.style.background=c;s.onclick=()=>{root.querySelectorAll('.swatch').forEach(x=>x.classList.remove('selected'));s.classList.add('selected');apply(c)};root.append(s)})}
+swatches('shirtColors',['#d9d4c7','#202c38','#315e56','#8d3434','#c39a4e'],c=>document.querySelector('.avatar .body').style.setProperty('--shirt',c));
+swatches('skinColors',['#b97d58','#8e5b3e','#d69b73','#70452f'],c=>document.querySelector('.avatar .head').style.background=c);
+function send(){let input=document.querySelector('#chatInput'),v=input.value.trim();if(!v)return;let d=document.createElement('div');d.className='msg';let b=document.createElement('b');b.textContent='أنت: ';d.append(b,document.createTextNode(v));document.querySelector('#chatlog').append(d);document.querySelector('#chatlog').scrollTop=99999;input.value=''}
+document.querySelector('#send').onclick=send;document.querySelector('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+</script></body></html>
